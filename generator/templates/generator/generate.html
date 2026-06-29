@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>パスフレーズ生成</title>
+</head>
+<body>
+    <h1>🔑 パスフレーズ生成</h1>
+
+    {% if not profile %}
+    <p>先にプロフィール帳を入力してください。</p>
+    <a href="/profiles/">プロフィール帳へ</a>
+    {% else %}
+    <form method="POST">
+        {% csrf_token %}
+
+        <h3>サイト名</h3>
+        <input type="text" name="site" value="{{ site }}" placeholder="例：Google">
+
+        <h3>区切り文字</h3>
+        {% for sep in separators %}
+        <label>
+            <input type="radio" name="separator" value="{{ sep }}"
+            {% if forloop.first %}checked{% endif %}>
+            {{ sep }}
+        </label>
+        {% endfor %}
+
+        <h3>使うプロフィール項目</h3>
+        <label><input type="checkbox" name="fields" value="favorite_color"> 好きな色（{{ profile.favorite_color }}）</label><br>
+        <label><input type="checkbox" name="fields" value="favorite_food"> 好きな食べ物（{{ profile.favorite_food }}）</label><br>
+        <label><input type="checkbox" name="fields" value="favorite_place"> 好きな場所（{{ profile.favorite_place }}）</label><br>
+        <label><input type="checkbox" name="fields" value="favorite_animal"> 好きな動物（{{ profile.favorite_animal }}）</label><br>
+        <label><input type="checkbox" name="fields" value="hobby"> 趣味（{{ profile.hobby }}）</label><br>
+
+        <h3>ワード数</h3>
+        <select name="word_count">
+            <option value="2">2個</option>
+            <option value="3" selected>3個</option>
+            <option value="4">4個</option>
+        </select>
+
+        <br><br>
+        <button type="submit" name="action" value="generate">生成</button>
+    </form>
+
+    {% if passphrase %}
+    <hr>
+    <h2>生成結果</h2>
+    <p><strong>{{ passphrase }}</strong></p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="site" value="{{ site }}">
+        <input type="hidden" name="passphrase" value="{{ passphrase }}">
+        <button type="submit" name="action" value="save">💾 保存</button>
+    </form>
+    {% endif %}
+
+    {% endif %}
+
+    <br>
+    <a href="/profiles/">📖 プロフィール帳へ</a>　
+    <a href="/generator/saved/">📁 保存一覧へ</a>
+</body>
+</html>

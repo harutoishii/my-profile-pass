@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>保存一覧</title>
+</head>
+<body>
+    <h1>📁 保存したパスフレーズ</h1>
+
+    {% if passphrases %}
+    {% for p in passphrases %}
+    <hr>
+    <h3>{{ p.site_name }}</h3>
+    <p><strong>{{ p.passphrase }}</strong></p>
+    <small>{{ p.created_at|date:"Y/m/d H:i" }}</small>
+    {% endfor %}
+    {% else %}
+    <p>まだ保存されていません。</p>
+    {% endif %}
+
+    <br>
+    <a href="/generator/">🔑 パスフレーズ生成へ</a>
+</body>
+</html>

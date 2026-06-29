@@ -1,30 +1,33 @@
 from django.shortcuts import render, redirect
-from .models import Profile
+from .models import ProfileItem
 
 def profile_form(request):
-    profile = Profile.objects.first()
-    
     if request.method == 'POST':
-        data = request.POST
-        if profile:
-            profile.nickname = data['nickname']
-            profile.favorite_color = data['favorite_color']
-            profile.favorite_food = data['favorite_food']
-            profile.favorite_animal = data['favorite_animal']
-            profile.favorite_place = data['favorite_place']
-            profile.favorite_number = data['favorite_number']
-            profile.hobby = data['hobby']
-            profile.save()
-        else:
-            Profile.objects.create(
-                nickname=data['nickname'],
-                favorite_color=data['favorite_color'],
-                favorite_food=data['favorite_food'],
-                favorite_animal=data['favorite_animal'],
-                favorite_place=data['favorite_place'],
-                favorite_number=data['favorite_number'],
-                hobby=data['hobby'],
-            )
+        action = request.POST.get('action')
+
+        if action == 'add':
+            label = request.POST.get('label')
+            value = request.POST.get('value')
+            if label and value:
+                ProfileItem.objects.create(
+                    label=label,
+                    value=value,
+                    order=ProfileItem.objects.count()
+                )
+
+        elif action == 'delete':
+            item_id = request.POST.get('item_id')
+            ProfileItem.objects.filter(id=item_id).delete()
+
+        elif action == 'save':
+            items = ProfileItem.objects.all()
+            for item in items:
+                new_value = request.POST.get(f'value_{item.id}')
+                if new_value:
+                    item.value = new_value
+                    item.save()
+
         return redirect('profile_form')
 
-    return render(request, 'profiles/profile_form.html', {'profile': profile})
+    items = ProfileItem.objects.all().order_by('order')
+    return render(request, 'profiles/profile_form.html', {'items': items})
