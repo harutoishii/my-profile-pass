@@ -6,30 +6,33 @@
 </head>
 <body>
     <h1>📖 My Profile</h1>
+
+    {% if items %}
     <form method="POST">
         {% csrf_token %}
-        <p>ニックネーム<br>
-        <input type="text" name="nickname" value="{{ profile.nickname }}"></p>
-
-        <p>好きな色<br>
-        <input type="text" name="favorite_color" value="{{ profile.favorite_color }}"></p>
-
-        <p>好きな食べ物<br>
-        <input type="text" name="favorite_food" value="{{ profile.favorite_food }}"></p>
-
-        <p>好きな動物<br>
-        <input type="text" name="favorite_animal" value="{{ profile.favorite_animal }}"></p>
-
-        <p>好きな場所<br>
-        <input type="text" name="favorite_place" value="{{ profile.favorite_place }}"></p>
-
-        <p>ラッキーナンバー<br>
-        <input type="number" name="favorite_number" value="{{ profile.favorite_number }}"></p>
-
-        <p>趣味<br>
-        <input type="text" name="hobby" value="{{ profile.hobby }}"></p>
-
-        <button type="submit">保存</button>
+        {% for item in items %}
+        <p>
+            {{ item.label }}<br>
+            <input type="text" name="value_{{ item.id }}" value="{{ item.value }}">
+            <button type="submit" name="action" value="delete_{{ item.id }}">🗑 削除</button>
+        </p>
+        {% endfor %}
+        <button type="submit" name="action" value="save">💾 保存</button>
     </form>
+    <hr>
+    {% endif %}
+
+    <h2>➕ 項目を追加</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <p>項目名（例：好きな色）<br>
+        <input type="text" name="label" placeholder="好きな〇〇"></p>
+        <p>内容<br>
+        <input type="text" name="value" placeholder="内容を入力"></p>
+        <button type="submit" name="action" value="add">追加</button>
+    </form>
+
+    <br>
+    <a href="/generator/">🔑 パスフレーズ生成へ</a>
 </body>
 </html>

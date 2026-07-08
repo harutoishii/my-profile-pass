@@ -15,8 +15,8 @@ def profile_form(request):
                     order=ProfileItem.objects.count()
                 )
 
-        elif action == 'delete':
-            item_id = request.POST.get('item_id')
+        elif action and action.startswith('delete_'):
+            item_id = action.split('_')[1]
             ProfileItem.objects.filter(id=item_id).delete()
 
         elif action == 'save':

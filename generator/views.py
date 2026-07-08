@@ -37,3 +37,32 @@ def generate(request):
         separator = request.POST.get('separator', '-')
         word_count = int(request.POST.get('word_count', 3))
         selected_ids = request.POST.getlist('fields')
+
+        words = []
+        for item in items:
+            if str(item.id) in selected_ids:
+                words.append(to_romaji(item.value))
+
+        if not words:
+            words = [to_romaji(item.value) for item in items]
+
+        random.shuffle(words)
+        words = words[:word_count]
+
+        passphrase = separator.join(words)
+
+        if site:
+            passphrase += separator + to_romaji(site)[:2].capitalize()
+
+    return render(request, 'generator/generate.html', {
+        'passphrase': passphrase,
+        'items': items,
+        'separators': SEPARATORS,
+        'site': site,
+    })
+
+def saved_list(request):
+    passphrases = SavedPassphrase.objects.all().order_by('-created_at')
+    return render(request, 'generator/saved_list.html', {
+        'passphrases': passphrases,
+    })
